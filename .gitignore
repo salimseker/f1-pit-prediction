@@ -1,0 +1,15 @@
+# Bu klasörde ders notları da var; repoya yalnızca projenin dosyaları girer.
+/*
+!/.gitignore
+!/README.md
+!/requirements.txt
+!/schema.sql
+!/load_races.py
+!/load_race_info.py
+!/load_race_control.py
+!/train_model.py
+!/app.py
+!/docs/
+
+__pycache__/
+.DS_Store
