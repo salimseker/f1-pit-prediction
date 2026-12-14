@@ -6,15 +6,9 @@ The project predicts: **Will this Formula 1 driver make a pit stop within the ne
 
 Race data comes from the [OpenF1 API](https://openf1.org) and is stored in PostgreSQL. A logistic regression model reads its training data directly from the database. Its predictions are then written back to the database, so data flows both ways between the database and the model. A Streamlit dashboard shows the results and logs new predictions.
 
-```
-OpenF1 API ──► load_*.py ──► PostgreSQL (f1_pit) ──► train_model.py
-                                  ▲    │                   │
-                                  │    └── pit_features ◄──┘ (reads)
-                                  │                        │
-                                  └── model_runs, predictions (writes)
-                                  │
-                       app.py (Streamlit) ── reads predictions, writes prediction_log
-```
+![System architecture](docs/architecture.png)
+
+The diagram source is [docs/architecture.svg](docs/architecture.svg).
 
 ## Results (test season 2025)
 
