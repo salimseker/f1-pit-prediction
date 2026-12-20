@@ -8,6 +8,7 @@
 !/load_race_info.py
 !/load_race_control.py
 !/train_model.py
+!/compare_features.py
 !/app.py
 !/docs/
 

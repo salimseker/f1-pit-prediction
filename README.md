@@ -61,7 +61,7 @@ Requirements: PostgreSQL 17 and Python 3.13. Tested on macOS with Homebrew Postg
    export F1_PIT_DB="host=localhost dbname=f1_pit user=postgres"
    ```
 
-4. Load the data in this order, because the foreign keys need parent rows first. Loading takes some time, since the API is called slowly on purpose.
+4. Load the data in this order, because the foreign keys need parent rows first. Loading takes about 14 minutes, since the API is called slowly on purpose.
 
    ```bash
    python load_race_info.py      # races, race_drivers
@@ -69,13 +69,22 @@ Requirements: PostgreSQL 17 and Python 3.13. Tested on macOS with Homebrew Postg
    python load_race_control.py   # race_control
    ```
 
-5. Train the model. This writes `model_runs` and `predictions`, and saves `models/pit_model.joblib`.
+5. Fill in the race length, which the API does not provide. Without this step `laps_remaining` is empty and training stops with an error.
+
+   ```bash
+   psql -h localhost -d f1_pit -c "
+   UPDATE public.races AS r
+   SET total_laps = (SELECT MAX(l.lap_number) FROM public.laps AS l
+                     WHERE l.session_key = r.session_key);"
+   ```
+
+6. Train the model. This writes `model_runs` and `predictions`, and saves `models/pit_model.joblib`.
 
    ```bash
    python train_model.py
    ```
 
-6. Start the dashboard:
+7. Start the dashboard:
 
    ```bash
    streamlit run app.py --server.address localhost
@@ -90,4 +99,5 @@ Requirements: PostgreSQL 17 and Python 3.13. Tested on macOS with Homebrew Postg
 | `load_races.py` | Loads laps, pit stops and stints |
 | `load_race_control.py` | Loads race control messages |
 | `train_model.py` | Trains the model, tests it and writes the results to the database |
+| `compare_features.py` | Compares input sets and gradient boosting; only reads from the database |
 | `app.py` | Streamlit dashboard |
